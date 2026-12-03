@@ -147,13 +147,6 @@
 :root[data-btn] .mua-th{position:relative}
 @media (prefers-color-scheme: dark){:root:not([data-theme='light']){--bglow:rgba(79,179,255,.5);--bnink:#7fd6ff;--gline:rgba(255,255,255,.18);--gring:rgba(0,0,0,.3)}}
 
-/* Linh vật (Trang chủ) */
-.mua-mas{position:fixed;left:8px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;align-items:flex-end;gap:6px;pointer-events:none}
-.mua-mas svg{width:54px;height:62px;animation:mua-lac 3.2s ease-in-out infinite;transform-origin:50% 100%}
-.mua-mas .say{position:relative;background:#fff;color:#0e2742;font-size:11px;line-height:1.35;padding:7px 9px;border-radius:12px;max-width:150px;margin-bottom:26px;box-shadow:0 4px 14px rgba(0,0,0,.2);animation:mua-say 9s ease forwards}
-.mua-mas .say::before{content:'';position:absolute;left:-4px;bottom:10px;width:10px;height:10px;background:#fff;transform:rotate(45deg)}
-@keyframes mua-lac{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
-@keyframes mua-say{0%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-6px)}}
 /* Ô chọn chủ đề / kiểu nút ở Tài khoản */
 .mua-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .mua-th{position:relative;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:15px;padding:10px;display:grid;gap:7px;color:var(--fg);font:inherit}
@@ -166,4 +159,4 @@
 .mua-sw-btn[data-on='1']{background:var(--accent)}.mua-sw-btn[data-on='1']::after{left:23px}
 .mua-th .chip{align-self:start;pointer-events:none}
 .mua-th .chip::after{display:none!important}
-@media (prefers-reduced-motion: reduce){:root :is(.btn,.chip,.mua-th){animation:none!important}.mua-mas svg{animation:none}}
+@media (prefers-reduced-motion: reduce){:root :is(.btn,.chip,.mua-th){animation:none!important}}

@@ -1,12 +1,10 @@
 'use client';
-// Hiệu ứng theo mùa + linh vật ở Trang chủ. Chỉ hoạt động khi chủ đề là Đông, Thu hoặc Tết.
+// Hiệu ứng theo mùa (không có linh vật). Chỉ hoạt động khi chủ đề là Đông, Thu hoặc Tết.
 //  - Rơi liên tục: tuyết, lá phong, hoa mai/đào.
 //  - Cứ 5–10 giây: pháo hoa (Tết), gió cuốn lá (Thu), sao băng (Đông).
 // Tiết kiệm máy: dừng khi chuyển tab / rời cửa sổ / 60 giây không chạm; máy yếu thì ít hạt và 20 khung hình/giây;
 // tắt bằng công tắc ở Tài khoản hoặc khi máy bật "Giảm chuyển động" (chưa chọn gì).
-import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { MUA_SYMBOLS } from '@/lib/mua-symbols';
 import { getBtn, getFx, getSeason, MUA_EVENT, setBtn, setSeason, type Season } from '@/lib/mua';
 
 const LA_PHONG =
@@ -20,12 +18,6 @@ const MAU_LA = ['#c98a52', '#b5653a', '#d4a15e', '#9c5a33', '#b38a55', '#c47547'
 const MAU_MAI = ['#ffd23f', '#ffc72c', '#ffe08a'];
 const MAU_DAO = ['#f7a8b8', '#f48fa6', '#ffc1cc'];
 
-const MASCOT: Record<Exclude<Season, 'default'>, { sym: string; say: string }> = {
-  winter: { sym: 'penguin', say: 'Trời lạnh, học vài chữ cho ấm nha! 加油' },
-  autumn: { sym: 'squirrel', say: 'Thu về, học đều như lá rơi nha! 加油' },
-  tet: { sym: 'de', say: 'Chúc mừng năm mới! 新年快乐' },
-};
-
 type Hat = { x: number; y: number; r: number; vy: number; vx: number; pha: number; lac: number; a: number; goc: number; xoay: number; mau: string; ph: boolean };
 
 function chayHieuUng(cv: HTMLCanvasElement, se: Exclude<Season, 'default'>, dark: boolean): () => void {
@@ -36,6 +28,9 @@ function chayHieuUng(cv: HTMLCanvasElement, se: Exclude<Season, 'default'>, dark
   const rnd = Math.random;
   const mayYeu = (navigator.hardwareConcurrency || 8) <= 4 || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory || 8) <= 4;
   const khoang = mayYeu ? 50 : 33;
+  // Tốc độ rơi: nhanh gấp 1,6 lần bản đầu; nhân theo khoảng khung hình để máy yếu (ít khung hơn) vẫn rơi cùng tốc độ.
+  const TOC_DO = 1.6;
+  const kh = khoang / 33;
   const phong = new Path2D(LA_PHONG);
   const thuong = new Path2D(LA_THUONG);
   const hoa5 = new Path2D(HOA5);
@@ -105,9 +100,9 @@ function chayHieuUng(cv: HTMLCanvasElement, se: Exclude<Season, 'default'>, dark
   const veRoi = () => {
     ctx.clearRect(0, 0, w, h);
     for (const b of hat) {
-      b.y += b.vy;
-      b.pha += se === 'autumn' ? 0.03 : se === 'tet' ? 0.02 : 0.012;
-      b.x += b.vx + Math.sin(b.pha) * b.lac * 0.4;
+      b.y += b.vy * TOC_DO * kh;
+      b.pha += (se === 'autumn' ? 0.03 : se === 'tet' ? 0.02 : 0.012) * 1.3 * kh;
+      b.x += (b.vx * TOC_DO + Math.sin(b.pha) * b.lac * 0.4) * kh;
       if (b.y > h + 20 || b.x > w + 30) Object.assign(b, mk(false));
       if (se === 'winter') {
         ctx.beginPath();
@@ -121,7 +116,7 @@ function chayHieuUng(cv: HTMLCanvasElement, se: Exclude<Season, 'default'>, dark
         }
         continue;
       }
-      b.goc += b.xoay;
+      b.goc += b.xoay * 1.3 * kh;
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.rotate(b.goc);
@@ -307,7 +302,6 @@ function chayHieuUng(cv: HTMLCanvasElement, se: Exclude<Season, 'default'>, dark
 }
 
 export default function MuaFx() {
-  const path = usePathname();
   const [season, setSeasonState] = useState<Season>('default');
   const [fx, setFxState] = useState(false);
   const [dark, setDark] = useState(false);
@@ -343,22 +337,6 @@ export default function MuaFx() {
     return chayHieuUng(el, season, dark);
   }, [season, fx, dark]);
 
-  if (season === 'default') return null;
-  const m = MASCOT[season];
-  return (
-    <>
-      <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" dangerouslySetInnerHTML={{ __html: MUA_SYMBOLS }} />
-      {fx ? <canvas ref={cv} aria-hidden="true" style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', zIndex: 30, pointerEvents: 'none' }} /> : null}
-      {path === '/' ? (
-        <div className="mua-mas" aria-hidden="true">
-          <svg viewBox="0 0 80 92">
-            <use href={`#${m.sym}`} />
-          </svg>
-          <div className="say" key={season}>
-            {m.say}
-          </div>
-        </div>
-      ) : null}
-    </>
-  );
+  if (season === 'default' || !fx) return null;
+  return <canvas ref={cv} aria-hidden="true" style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', zIndex: 30, pointerEvents: 'none' }} />;
 }
