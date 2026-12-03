@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import MuaPicker from '@/components/MuaPicker';
 import RewardDialog, { type RewardInfo } from '@/components/RewardDialog';
 import Shell from '@/components/Shell';
 import { api, authApi, avatarApi } from '@/lib/api';
@@ -281,6 +282,8 @@ export default function MorePage() {
             </span>
           </div>
         </section>
+
+        <MuaPicker />
 
         <div className="card acc-menu">
           <Link className="acc-m" href="/them/hop-thu">

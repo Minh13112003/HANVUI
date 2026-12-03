@@ -2,11 +2,13 @@ import type { Metadata, Viewport } from 'next';
 import { Be_Vietnam_Pro } from 'next/font/google';
 import { AuthProvider } from '@/lib/auth';
 import { UiProvider } from '@/lib/ui';
+import MuaFx from '@/components/MuaFx';
 import SwRegister from './sw-register';
 import './globals.css';
 import './theme.css';
 import './theme-v2.css';
 import './theme-bt.css';
+import './theme-mua.css';
 
 // Chữ Hán dùng phông có sẵn của máy (Noto Serif SC / PingFang / Microsoft YaHei) như bản demo:
 // phông CJK rất nặng, tải về sẽ làm app chậm trên điện thoại.
@@ -37,13 +39,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={ui.variable}>
+    <html lang="vi" className={ui.variable} suppressHydrationWarning>
       <head>
-        {/* Đặt giao diện sáng/tối trước khi vẽ để không bị nháy màu. Chỉ còn một chủ đề màu (Biển & Trời). */}
+        {/* Đặt giao diện sáng/tối, chủ đề mùa (hv.season) và kiểu nút (hv.btn) trước khi vẽ để không bị nháy màu. Mặc định là "Biển & Trời", nút kiểu A. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var d=document.documentElement,t=localStorage.getItem('hv.theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t)}catch(e){}",
+              "try{var d=document.documentElement,t=localStorage.getItem('hv.theme');if(t==='light'||t==='dark')d.setAttribute('data-theme',t);var m=localStorage.getItem('hv.season');if(m==='winter'||m==='autumn'||m==='tet')d.setAttribute('data-season',m);var b=localStorage.getItem('hv.btn');if(b==='B'||b==='C'||b==='D'||b==='E'||b==='F')d.setAttribute('data-btn',b)}catch(e){}",
           }}
         />
       </head>
@@ -51,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider>
           <UiProvider>{children}</UiProvider>
         </AuthProvider>
+        <MuaFx />
         <SwRegister />
       </body>
     </html>
